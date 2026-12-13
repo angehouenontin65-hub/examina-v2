@@ -1,0 +1,46 @@
+
+export default function Home() {
+  return (
+    <main style={{
+      minHeight: "100vh",
+      background: "#0b1020",
+      color: "white",
+      fontFamily: "Arial, sans-serif",
+      padding: "40px 20px"
+    }}>
+      <div style={{ maxWidth: "900px", margin: "auto" }}>
+        <h1 style={{
+          fontSize: "42px",
+          color: "#38bdf8"
+        }}>
+          EXAMENIA
+        </h1>
+
+        <p style={{ fontSize: "18px", color: "#cbd5e1" }}>
+          La plateforme universitaire d'entraînement et d'évaluation.
+        </p>
+
+        <h2 style={{ marginTop: "45px" }}>
+          Choisissez votre matière
+        </h2>
+
+        {[
+          "Physique",
+          "Techniques instrumentales",
+          "Physiologie animale",
+          "Microbiologie générale"
+        ].map((subject) => (
+          <div key={subject} style={{
+            background: "#172033",
+            padding: "22px",
+            marginTop: "15px",
+            borderRadius: "12px",
+            border: "1px solid #334155"
+          }}>
+            {subject}
+          </div>
+        ))}
+      </div>
+    </main>
+  );
+}

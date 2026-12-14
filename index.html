@@ -1,0 +1,1286 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071c43">
+<title>EXAMENIA | Plateforme universitaire</title>
+<style>
+:root {
+  --navy:#071c43;
+  --blue:#0755d9;
+  --gold:#ffc928;
+  --bg:#f3f6fc;
+  --text:#152447;
+  --muted:#71809a;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+button{font:inherit;cursor:pointer}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:245px;background:var(--navy);color:white;padding:25px 16px;display:flex;flex-direction:column;flex-shrink:0}
+.logo{text-align:center;padding:15px 0 40px}
+.logo .symbol{font-size:40px}
+.logo h2{font-size:24px;letter-spacing:2px}
+.logo h2 span{color:var(--gold)}
+.logo p{font-size:12px;color:#cbd8ef;margin-top:8px}
+.menu{display:grid;gap:9px}
+.menu button{background:transparent;color:#dce6f8;text-align:left;padding:15px;border-radius:10px;border:0}
+.menu button.active,.menu button:hover{background:var(--blue);color:white}
+.sidebar-bottom{margin-top:auto;text-align:center;color:#cbd8ef;padding:25px 5px;font-size:13px;line-height:1.7}
+.content{flex:1;min-width:0;padding:25px}
+.topbar{display:flex;justify-content:flex-end;margin-bottom:20px}
+.student{background:white;padding:12px 18px;border-radius:30px;font-weight:bold}
+.hero{background:linear-gradient(115deg,#071c43,#0755c9);color:white;border-radius:20px;padding:38px;display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:240px}
+.hero h1{font-size:clamp(32px,4vw,48px);margin-bottom:12px}
+.hero h1 span{color:var(--gold)}
+.hero p{color:#dce8ff;line-height:1.7;max-width:550px}
+.hero-art{font-size:90px}
+.hero button{background:var(--gold);color:var(--navy);border:0;border-radius:25px;padding:13px 22px;font-weight:bold;margin-top:20px}
+.section{margin-top:32px}
+.section h2{font-size:24px;margin-bottom:8px}
+.section>p{font-size:14px;color:var(--muted);margin-bottom:20px}
+.subjects{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.subject{background:white;border:1px solid #e1e8f5;border-radius:16px;padding:22px 15px;text-align:center;box-shadow:0 5px 18px #15244709}
+.subject-icon{height:62px;width:62px;border-radius:50%;display:grid;place-items:center;margin:0 auto 15px;font-size:29px;color:white}
+.subject h3{font-size:15px;min-height:36px;display:flex;align-items:center;justify-content:center}
+.subject p{font-size:12px;color:var(--muted);line-height:1.5;min-height:55px;margin:10px 0}
+.subject button{background:var(--navy);color:white;border:0;border-radius:9px;padding:12px;width:100%;font-weight:bold}
+.features{background:white;border-radius:15px;margin-top:25px;padding:20px;display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.feature{font-size:13px;line-height:1.6}
+.feature span{font-size:25px;margin-right:7px}
+footer{background:var(--navy);color:#d5e1f5;text-align:center;padding:18px;margin-top:30px;border-radius:10px;font-size:12px}
+@media(max-width:1000px){.subjects{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){
+.sidebar{width:65px;padding:12px 6px}
+.logo h2,.logo p,.menu .label,.sidebar-bottom{display:none}
+.logo{padding:10px 0 25px}
+.menu button{text-align:center;padding:14px 4px;font-size:18px}
+.content{padding:13px}
+.hero{padding:25px 18px}
+.hero-art{display:none}
+.subjects{grid-template-columns:1fr}
+.features{grid-template-columns:1fr 1fr}
+}
+</style>
+  .stats-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 18px;
+  margin: 25px 0;
+}
+
+.stat-card {
+  background: linear-gradient(135deg, #10264b, #1746a2);
+  color: white;
+  padding: 22px;
+  border-radius: 14px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.12);
+  transition: transform 0.2s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+}
+
+.stat-card h3 {
+  font-size: 15px;
+  font-weight: 500;
+  margin-bottom: 12px;
+}
+
+.stat-card p {
+  font-size: 27px;
+  font-weight: bold;
+  margin: 0;
+}
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="logo">
+    <div class="symbol">📖⭐</div>
+    <h2>EXAMEN<span>IA</span></h2>
+    <p>Excellence universitaire</p>
+  </div>
+  <nav class="menu">
+    <button class="active" onclick="showHome()">🏠 <span class="label">Accueil</span></button>
+    <button onclick="showResults()">📊 <span class="label">Mes résultats</span></button>
+    <button onclick="showSettings()">⚙️ <span class="label">Paramètres</span></button>
+    <button onclick="showAbout()">ⓘ <span class="label">À propos</span></button>
+  </nav>
+  <div class="sidebar-bottom">🏆<br><strong>EXAMENIA</strong><br>Votre réussite, notre mission.</div>
+</aside>
+
+<div class="content">
+<header class="topbar"><div class="student">👤 Étudiant</div></header>
+
+<section class="hero">
+  <div>
+    <h1>EXAMEN<span>IA</span></h1>
+    <h2>Entraînez-vous. Évaluez-vous. Progressez.</h2>
+    <p>Une plateforme d'évaluation universitaire pour développer vos connaissances et exceller dans vos études.</p>
+    <button onclick="document.getElementById('matieres').scrollIntoView({behavior:'smooth'})">Commencer maintenant →</button>
+  </div>
+  <div class="hero-art">🎓</div>
+</section>
+
+<section class="section" id="matieres">
+<h2>Nos matières</h2>
+<p>Choisissez une matière pour commencer votre entraînement.</p>
+<div class="subjects">
+
+<div class="subject">
+<div class="subject-icon" style="background:#5140e8">⚛️</div>
+<h3>Physique</h3>
+<p>Mécanique, électricité, optique et applications physiques.</p>
+<button onclick="ouvrirMatiere('physique')">Commencer →</button>
+</div>
+
+<div class="subject">
+<div class="subject-icon" style="background:#08ae79">🔬</div>
+<h3>Techniques instrumentales</h3>
+<p>Appareils, méthodes et techniques d'analyse.</p>
+<button onclick="ouvrirMatiere('techniques')">Commencer →</button>
+</div>
+
+<div class="subject">
+<div class="subject-icon" style="background:#ed315b">🫀</div>
+<h3>Physiologie animale</h3>
+<p>Fonctions vitales et régulation biologique.</p>
+<button onclick="ouvrirMatiere('physiologie')">Commencer →</button>
+</div>
+
+<div class="subject">
+<div class="subject-icon" style="background:#f49a16">🦠</div>
+<h3>Microbiologie générale</h3>
+<p>Bactéries et diversité microbienne.</p>
+<button onclick="ouvrirMatiere('microbiologie')">Commencer →</button>
+</div>
+
+</div>
+</section>
+
+<section class="features">
+<div class="feature"><span>⚡</span><strong>Examens variés</strong><br>QCM et vrai/faux</div>
+<div class="feature"><span>⏱️</span><strong>Chronomètre</strong><br>Temps maîtrisé</div>
+<div class="feature"><span>✅</span><strong>Corrections</strong><br>Explications détaillées</div>
+<div class="feature"><span>🏆</span><strong>Note sur 20</strong><br>Mesurez votre niveau</div>
+</section>
+
+<div id="espace"></div>
+<footer>EXAMENIA © 2026 | Excellence universitaire</footer>
+</div>
+</div>
+
+<script>
+const matieres = {
+  physique: {
+    nom: "Physique",
+    description: "Évaluations de physique universitaire.",
+    questions: [
+      {
+        question: "Quelle est l'unité SI de la force ?",
+        choix: ["Le joule", "Le newton", "Le watt", "Le pascal"],
+        reponse: 1
+      },
+      {
+        question: "Quelle relation exprime la deuxième loi de Newton ?",
+        choix: ["P = mg", "F = ma", "E = mc²", "V = d/t"],
+        reponse: 1
+      }
+    ]
+  },
+  techniques: {
+    nom: "Techniques instrumentales",
+    description: "Évaluations sur les instruments et les méthodes d'observation.",
+    questions: [
+      {
+        question: "Quel instrument permet d'observer des cellules ?",
+        choix: ["Un thermomètre", "Un microscope", "Une balance", "Un baromètre"],
+        reponse: 1
+      },
+      {
+        question: "Quelle partie du microscope permet généralement de régler la netteté ?",
+        choix: ["La platine", "La vis macrométrique", "Le pied", "La potence"],
+        reponse: 1
+      }
+    ]
+  },
+  physiologie: {
+    nom: "Physiologie animale",
+    description: "Évaluations sur le fonctionnement de l'organisme animal.",
+    questions: [
+      {
+        question: "Quel organe assure principalement la circulation du sang ?",
+        choix: ["Le foie", "Le cœur", "Le rein", "Le poumon"],
+        reponse: 1
+      },
+      {
+        question: "Quelle est l'unité fonctionnelle du rein ?",
+        choix: ["Le neurone", "Le néphron", "L'alvéole", "Le sarcomère"],
+        reponse: 1
+      }
+    ]
+  },
+  microbiologie: {
+    nom: "Microbiologie générale",
+    description: "Évaluations sur les microorganismes.",
+    questions: [
+      {
+        question: "Quel microorganisme est généralement constitué d'une seule cellule procaryote ?",
+        choix: ["Une bactérie", "Un champignon pluricellulaire", "Un animal", "Une plante"],
+        reponse: 0
+      },
+      {
+        question: "Comment appelle-t-on la destruction des microorganismes par la chaleur humide sous pression ?",
+        choix: ["La filtration", "L'autoclavage", "La décantation", "La coloration"],
+        reponse: 1
+      }
+    ]
+  }
+};
+
+let matiereActuelle = null;
+let questionActuelle = 0;
+let bonnesReponses = 0;
+let reponsesUtilisateur = [];
+
+let historiqueExamens = JSON.parse(
+  localStorage.getItem("examenia_historique") || "[]"
+);
+
+
+function afficher(html) {
+  document.getElementById("espace").innerHTML = html;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showHome() {
+  afficher(`
+    <h2 style="color:#10264b;margin-bottom:12px">Bienvenue sur EXAMENIA</h2>
+    <p style="color:#64748b;margin-bottom:20px">
+      Choisis une matière pour commencer ton entraînement.
+    </p>
+    <div style="background:#eef4ff;padding:22px;border-radius:15px">
+      <h3 style="color:#1746a2">Ton espace d'évaluation</h3>
+      <p style="color:#475569;margin-top:8px">
+        Quatre matières disponibles pour tester tes connaissances.
+      </p>
+    </div>
+  `);
+}
+
+function ouvrirMatiere(cle) {
+  const matiere = matieres[cle];
+  if (!matiere) return;
+
+  matiereActuelle = cle;
+
+  afficher(`
+    <div style="background:white;padding:24px;border-radius:16px">
+      <p style="color:#2563eb;font-weight:bold">MATIÈRE SÉLECTIONNÉE</p>
+      <h2 style="color:#10264b;margin:10px 0">${matiere.nom}</h2>
+      <p style="color:#64748b;margin-bottom:20px">${matiere.description}</p>
+      <p style="margin-bottom:20px">
+        <strong>${matiere.questions.length} questions</strong> de démonstration.
+      </p>
+      <button onclick="demarrerExamen()"
+        style="background:#1746a2;color:white;border:0;padding:14px 22px;border-radius:9px;font-weight:bold;cursor:pointer">
+        Commencer l'évaluation
+      </button>
+    </div>
+  `);
+}
+
+
+let tempsRestant = 1800;
+let chronometre = null;
+
+function demarrerExamen() {
+  questionActuelle = 0;
+  bonnesReponses = 0;
+  reponsesUtilisateur = [];
+  examenTermine = false;
+  tempsRestant = 1800;
+
+  clearInterval(chronometre);
+
+  afficherQuestion();
+
+  chronometre = setInterval(() => {
+    tempsRestant--;
+
+    const compteur = document.getElementById("compteurTemps");
+
+    if (compteur) {
+      const minutes = Math.floor(tempsRestant / 60);
+      const secondes = tempsRestant % 60;
+
+      compteur.textContent =
+        `${String(minutes).padStart(2, "0")}:${String(secondes).padStart(2, "0")}`;
+    }
+
+if (tempsRestant <= 0) {
+  clearInterval(chronometre);
+  terminerExamen(true);
+}
+
+  
+  }, 1000);
+}
+
+
+
+function terminerExamen(finAutomatique = false) {
+  if (examenTermine) return;
+
+  if (!finAutomatique) {
+    const confirmation = confirm(
+      "Veux-tu vraiment terminer cette épreuve ?"
+    );
+
+    if (!confirmation) return;
+  }
+
+  clearInterval(chronometre);
+  examenTermine = true;
+
+  const questions = matieres[matiereActuelle].questions;
+
+  bonnesReponses = questions.reduce((total, q, index) => {
+    return total + (
+      reponsesUtilisateur[index] === q.reponse ? 1 : 0
+    );
+  }, 0);
+
+  afficherResultat();
+}
+
+
+
+
+function afficherQuestion() {
+  const questions = matieres[matiereActuelle].questions;
+  const q = questions[questionActuelle];
+const reponseEnregistree = reponsesUtilisateur[questionActuelle];
+
+  let choixHTML = q.choix.map((choix, index) => `
+    <label style="display:block;padding:13px;margin:10px 0;background:#f1f5f9;border-radius:9px;cursor:pointer">
+      
+function
+<div style="display:flex;justify-content:space-between;gap:10px;margin-top:20px;flex-wrap:wrap">
+
+  <button onclick="questionPrecedente()"
+    ${questionActuelle === 0 ? "disabled" : ""}
+    style="background:#e2e8f0;color:#334155;border:0;padding:13px 18px;border-radius:9px;font-weight:bold;cursor:pointer">
+    ← Précédent
+  </button>
+
+  <button onclick="questionSuivante()"
+    style="background:#1746a2;color:white;border:0;padding:13px 18px;border-radius:9px;font-weight:bold;cursor:pointer">
+    Suivant →
+  </button>
+
+  <button onclick="terminerExamen()"
+    style="background:#dc2626;color:white;border:0;padding:13px 18px;border-radius:9px;font-weight:bold;cursor:pointer">
+    Terminer l'épreuve
+  </button>
+
+</div>
+  {
+  const selection = document.querySelector('input[name="reponse"]:checked');
+
+  if (!selection) {
+    alert("Sélectionne une réponse avant de continuer.");
+    return;
+  }
+
+  reponsesUtilisateur[questionActuelle] = Number(selection.value);
+
+  const questions = matieres[matiereActuelle].questions;
+
+  if (questionActuelle < questions.length - 1) {
+    questionActuelle++;
+    afficherQuestion();
+  } else {
+    terminerExamen();
+  }
+}
+
+function questionPrecedente() {
+  if (questionActuelle > 0) {
+    questionActuelle--;
+    afficherQuestion();
+  }
+}
+
+function questionSuivante() {
+  const selection = document.querySelector('input[name="reponse"]:checked');
+
+  if (selection) {
+    reponsesUtilisateur[questionActuelle] = Number(selection.value);
+  }
+
+  const questions = matieres[matiereActuelle].questions;
+
+  if (questionActuelle < questions.length - 1) {
+    questionActuelle++;
+    afficherQuestion();
+  }
+}
+
+      ${choix}
+    </label>
+  `).join("");
+
+  afficher(`
+    <div style="background:white;padding:22px;border-radius:16px">
+      <p style="color:#2563eb;font-weight:bold">
+        ${matieres[matiereActuelle].nom}
+      </p>
+      <p style="color:#64748b;margin:12px 0">
+        Question ${questionActuelle + 1} / ${questions.length}
+      </p>
+<div style="display:flex;justify-content:space-between;gap:10px;margin:12px 0;padding:12px;background:#eef4ff;border-radius:10px">
+  <span style="color:#1746a2;font-weight:bold">
+    Répondues : ${reponsesUtilisateur.filter(r => r !== undefined).length}
+  </span>
+  <span style="color:#64748b;font-weight:bold">
+    Restantes : ${questions.length - reponsesUtilisateur.filter(r => r !== undefined).length}
+  </span>
+</div>
+
+      
+<div style="display:flex;justify-content:space-between;align-items:center;background:#eef4ff;padding:14px;border-radius:10px;margin:15px 0">
+  <span style="color:#1746a2;font-weight:bold">Temps restant</span>
+  <span id="compteurTemps" style="font-size:20px;font-weight:bold;color:#dc2626">
+    30:00
+  </span>
+</div>
+      <div style="height:7px;background:#e2e8f0;border-radius:10px;margin-bottom:22px">
+        <div style="height:7px;width:${((questionActuelle + 1) / questions.length) * 100}%;background:#2563eb;border-radius:10px"></div>
+      </div>
+      <h3 style="color:#10264b;margin-bottom:18px">${q.question}</h3>
+      ${choixHTML}
+      <button onclick="validerReponse()"
+        style="background:#1746a2;color:white;border:0;padding:13px 22px;border-radius:9px;font-weight:bold;margin-top:15px;cursor:pointer">
+        Valider ma réponse
+      </button>
+    </div>
+  `);
+}
+
+
+function validerReponse() {
+  const selection = document.querySelector('input[name="reponse"]:checked');
+
+  if (!selection) {
+    alert("Sélectionne une réponse avant de continuer.");
+    return;
+  }
+
+  reponsesUtilisateur[questionActuelle] = Number(selection.value);
+
+  const questions = matieres[matiereActuelle].questions;
+
+  if (questionActuelle < questions.length - 1) {
+    questionActuelle++;
+    afficherQuestion();
+  } else {
+    terminerExamen();
+  }
+}
+
+function questionPrecedente() {
+  if (questionActuelle > 0) {
+    questionActuelle--;
+    afficherQuestion();
+  }
+}
+
+function questionSuivante() {
+  const selection = document.querySelector('input[name="reponse"]:checked');
+
+  if (selection) {
+    reponsesUtilisateur[questionActuelle] = Number(selection.value);
+  }
+
+  const questions = matieres[matiereActuelle].questions;
+
+  if (questionActuelle < questions.length - 1) {
+    questionActuelle++;
+    afficherQuestion();
+  }
+}
+
+
+function afficherResultat() {
+  examenTermine = true;
+  const total = matieres[matiereActuelle].questions.length;
+  const note = (bonnesReponses / total) * 20;
+
+historiqueExamens.push({
+  matiere: matieres[matiereActuelle].nom,
+  note: Number(note.toFixed(2)),
+  bonnesReponses: bonnesReponses,
+  total: total,
+  date: new Date().toLocaleString("fr-FR")
+});
+
+localStorage.setItem(
+  "examenia_historique",
+  JSON.stringify(historiqueExamens)
+);
+
+  afficher(`
+    <div style="background:white;padding:25px;border-radius:16px;text-align:center">
+      <h2 style="color:#10264b">Évaluation terminée !</h2>
+      <p style="color:#64748b;margin:15px 0">Résultat obtenu en ${matieres[matiereActuelle].nom}</p>
+      <div style="font-size:42px;font-weight:bold;color:#1746a2;margin:20px">
+        ${note.toFixed(2)} / 20
+      </div>
+      <p style="color:#334155">
+        ${bonnesReponses} bonne(s) réponse(s) sur ${total}.
+      </p>
+      <button onclick="afficherCorrection()"
+        style="background:#1746a2;color:white;border:0;padding:13px 20px;border-radius:9px;margin:20px 5px;cursor:pointer">
+        Voir la correction
+      </button>
+      <button onclick="ouvrirMatiere('${matiereActuelle}')"
+        style="background:#e8eefb;color:#1746a2;border:0;padding:13px 20px;border-radius:9px;cursor:pointer">
+        Recommencer
+      </button>
+    </div>
+  `);
+}
+
+function afficherCorrection() {
+  const questions = matieres[matiereActuelle].questions;
+
+  const contenu = questions.map((q, i) => {
+    const correcte = q.reponse === reponsesUtilisateur[i];
+
+    return `
+      <div style="padding:16px;margin:12px 0;background:#f1f5f9;border-radius:10px">
+        <strong>Question ${i + 1} : ${q.question}</strong>
+        <p style="margin-top:10px;color:${correcte ? '#15803d' : '#dc2626'}">
+          Ta réponse : ${q.choix[reponsesUtilisateur[i]]}
+        </p>
+        <p style="color:#15803d;margin-top:5px">
+          Bonne réponse : ${q.choix[q.reponse]}
+        </p>
+      </div>
+    `;
+  }).join("");
+
+  afficher(`
+    <div style="background:white;padding:22px;border-radius:16px">
+      <h2 style="color:#10264b">Correction détaillée</h2>
+      ${contenu}
+      <button onclick="ouvrirMatiere('${matiereActuelle}')"
+        style="background:#1746a2;color:white;border:0;padding:13px 20px;border-radius:9px;margin-top:15px;cursor:pointer">
+        Retour à la matière
+      </button>
+    </div>
+  `);
+}
+
+
+
+function showResults() {
+  const nombreExamens = historiqueExamens.length;
+
+  const moyenneGenerale = nombreExamens > 0
+    ? historiqueExamens.reduce((somme, examen) => somme + examen.note, 0) / nombreExamens
+    : 0;
+
+  const meilleureNote = nombreExamens > 0
+    ? Math.max(...historiqueExamens.map(examen => examen.note))
+    : 0;
+
+  const examensReussis = historiqueExamens.filter(
+    examen => examen.note >= 10
+  ).length;
+
+  const tauxReussite = nombreExamens > 0
+    ? (examensReussis / nombreExamens) * 100
+    : 0;
+
+  const tauxEchec = nombreExamens > 0
+    ? 100 - tauxReussite
+    : 0;
+
+  const lignes = historiqueExamens.length
+    ? historiqueExamens.slice().reverse().map(examen => `
+      <div style="padding:16px;margin:12px 0;background:#f1f5f9;border-radius:10px">
+        <h3 style="color:#1746a2">${examen.matiere}</h3>
+        <p>Note : <strong>${examen.note}/20</strong></p>
+        <p>${examen.bonnesReponses}/${examen.total} bonnes réponses</p>
+        <small style="color:#64748b">${examen.date}</small>
+      </div>
+    `).join("")
+    : "<p>Aucune évaluation enregistrée pour le moment.</p>";
+
+  afficher(`
+    <div style="background:white;padding:24px;border-radius:16px">
+      <h2 style="color:#10264b">Mon tableau de bord</h2>
+
+      <div class="stats-container">
+        <div class="stat-card">
+          <h3>Examens effectués</h3>
+          <p>${nombreExamens}</p>
+        </div>
+
+        <div class="stat-card">
+          <h3>Moyenne générale</h3>
+          <p>${moyenneGenerale.toFixed(2)}/20</p>
+        </div>
+
+        <div class="stat-card">
+          <h3>Meilleure note</h3>
+          <p>${meilleureNote.toFixed(2)}/20</p>
+        </div>
+
+        <div class="stat-card">
+          <h3>Taux de réussite</h3>
+          <p>${tauxReussite.toFixed(1)}%</p>
+        </div>
+
+        <div class="stat-card">
+          <h3>Taux d'échec</h3>
+          <p>${tauxEchec.toFixed(1)}%</p>
+        </div>
+      </div>
+
+      <h2 style="color:#10264b;margin-top:30px">Mon historique</h2>
+      ${lignes}
+    </div>
+  `);
+}
+
+function showStatistics() {
+  const totalExamens = historiqueExamens.length;
+
+  const moyenne = totalExamens
+    ? historiqueExamens.reduce((somme, examen) => somme + examen.note, 0) / totalExamens
+    : 0;
+
+  const meilleureNote = totalExamens
+    ? Math.max(...historiqueExamens.map(examen => examen.note))
+    : 0;
+
+  const totalReponses = historiqueExamens.reduce(
+    (somme, examen) => somme + examen.total,
+    0
+  );
+
+  const bonnesReponses = historiqueExamens.reduce(
+    (somme, examen) => somme + examen.bonnesReponses,
+    0
+  );
+
+  afficher(`
+    <div style="background:white;padding:24px;border-radius:16px">
+      <h2 style="color:#10264b">Mes statistiques</h2>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px">
+
+        <div style="background:#eff6ff;padding:18px;border-radius:12px">
+          <h3>Évaluations</h3>
+          <strong style="font-size:28px">${totalExamens}</strong>
+        </div>
+
+        <div style="background:#ecfdf5;padding:18px;border-radius:12px">
+          <h3>Moyenne</h3>
+          <strong style="font-size:28px">${moyenne.toFixed(2)}/20</strong>
+        </div>
+
+        <div style="background:#fff7ed;padding:18px;border-radius:12px">
+          <h3>Meilleure note</h3>
+          <strong style="font-size:28px">${meilleureNote}/20</strong>
+        </div>
+
+        <div style="background:#f5f3ff;padding:18px;border-radius:12px">
+          <h3>Réussite</h3>
+          <strong style="font-size:28px">
+            ${totalReponses
+              ? ((bonnesReponses / totalReponses) * 100).toFixed(1)
+              : 0}%
+          </strong>
+        </div>
+
+      </div>
+    </div>
+  `);
+}
+
+function showSubjectPerformance() {
+  const matieres = [
+    "Physique",
+    "Techniques instrumentales",
+    "Physiologie animale",
+    "Microbiologie générale"
+  ];
+
+  const performances = matieres.map(matiere => {
+    const examens = historiqueExamens.filter(
+      examen => examen.matiere === matiere
+    );
+
+    const moyenne = examens.length
+      ? examens.reduce((s, examen) => s + examen.note, 0) / examens.length
+      : 0;
+
+    return { matiere, moyenne, nombre: examens.length };
+  });
+
+  const lignes = performances.map(p => `
+    <div style="padding:16px;margin:12px 0;background:#f1f5f9;border-radius:12px">
+      <strong>${p.matiere}</strong>
+      <p>${p.nombre} évaluation(s) · Moyenne : ${p.moyenne.toFixed(2)}/20</p>
+      <div style="height:10px;background:#cbd5e1;border-radius:10px;overflow:hidden">
+        <div style="height:100%;width:${Math.min(100, Math.max(0, p.moyenne * 5))}%;background:#2563eb"></div>
+      </div>
+    </div>
+  `).join("");
+
+  afficher(`
+    <div style="background:white;padding:24px;border-radius:16px">
+      <h2 style="color:#10264b">Performances par matière</h2>
+      ${lignes}
+    </div>
+  `);
+}
+
+function clearHistory() {
+  const confirmation = confirm(
+    "Voulez-vous vraiment supprimer tout votre historique ? Cette action est irréversible."
+  );
+
+  if (!confirmation) return;
+
+  historiqueExamens.length = 0;
+
+  localStorage.removeItem("historiqueExamens");
+
+  afficher(`
+    <div style="background:white;padding:24px;border-radius:16px;text-align:center">
+      <h2 style="color:#1746a2">Historique réinitialisé</h2>
+      <p>Toutes vos anciennes évaluations ont été supprimées.</p>
+      <button onclick="showResults()" style="padding:12px 20px;background:#1746a2;color:white;border:none;border-radius:8px">
+        Retour à l'historique
+      </button>
+    </div>
+  `);
+}
+
+function showProfile() {
+  const profil = JSON.parse(
+    localStorage.getItem("profilEtudiant") || "{}"
+  );
+
+  afficher(`
+    <div style="background:white;padding:24px;border-radius:16px">
+      <h2 style="color:#10264b">Mon profil étudiant</h2>
+
+      <div style="text-align:center;margin:20px 0">
+        <div style="width:85px;height:85px;background:#1746a2;color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;margin:auto">
+          ${profil.nom ? profil.nom.charAt(0).toUpperCase() : "E"}
+        </div>
+      </div>
+
+      <label>Nom complet</label>
+      <input id="nomProfil" value="${profil.nom || ""}"
+        placeholder="Votre nom complet"
+        style="width:100%;padding:12px;margin:8px 0 16px;border:1px solid #cbd5e1;border-radius:8px">
+
+      <label>Établissement</label>
+      <input id="ecoleProfil" value="${profil.ecole || ""}"
+        placeholder="Votre établissement"
+        style="width:100%;padding:12px;margin:8px 0 16px;border:1px solid #cbd5e1;border-radius:8px">
+
+      <label>Filière</label>
+      <input id="filiereProfil" value="${profil.filiere || ""}"
+        placeholder="Votre filière"
+        style="width:100%;padding:12px;margin:8px 0 20px;border:1px solid #cbd5e1;border-radius:8px">
+
+      <button onclick="saveProfile()"
+        style="width:100%;padding:14px;background:#1746a2;color:white;border:none;border-radius:9px">
+        Enregistrer mon profil
+      </button>
+    </div>
+  `);
+}
+
+function saveProfile() {
+  const profil = {
+    nom: document.getElementById("nomProfil").value.trim(),
+    ecole: document.getElementById("ecoleProfil").value.trim(),
+    filiere: document.getElementById("filiereProfil").value.trim()
+  };
+
+  localStorage.setItem("profilEtudiant", JSON.stringify(profil));
+
+  alert("Profil enregistré avec succès !");
+  showProfile();
+}
+
+function saveExamHistory() {
+  try {
+    localStorage.setItem(
+      "historiqueExamens",
+      JSON.stringify(historiqueExamens)
+    );
+    return true;
+  } catch (error) {
+    console.error("Erreur de sauvegarde :", error);
+    alert("Impossible de sauvegarder les résultats.");
+    return false;
+  }
+}
+
+function loadExamHistory() {
+  try {
+    const donnees = localStorage.getItem("historiqueExamens");
+
+    if (donnees) {
+      const examens = JSON.parse(donnees);
+
+      if (Array.isArray(examens)) {
+        historiqueExamens.splice(
+          0,
+          historiqueExamens.length,
+          ...examens
+        );
+      }
+    }
+  } catch (error) {
+    console.error("Erreur de chargement :", error);
+  }
+}
+
+function initializeExamenia() {
+  loadExamHistory();
+
+  console.log("EXAMENIA est initialisé.");
+  console.log("Historique chargé :", historiqueExamens.length);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  initializeExamenia();
+});
+
+function showNavigation() {
+  afficher(`
+    <div style="background:#10264b;padding:22px;border-radius:16px;color:white">
+      <h2 style="margin-top:0">EXAMENIA</h2>
+      <p>Votre espace d'évaluations universitaires</p>
+
+      <div style="display:grid;gap:12px;margin-top:20px">
+
+        <button onclick="showResults()" style="padding:14px;border:0;border-radius:9px">
+          Mon historique
+          <button onclick="showSubjects()" style="padding:14px;border:0;border-radius:9px">
+  Commencer une évaluation
+</button>
+        </button>
+
+        <button onclick="showStatistics()" style="padding:14px;border:0;border-radius:9px">
+          Mes statistiques
+        </button>
+
+        <button onclick="showSubjectPerformance()" style="padding:14px;border:0;border-radius:9px">
+          Performances par matière
+        </button>
+
+        <button onclick="showProfile()" style="padding:14px;border:0;border-radius:9px">
+          Mon profil
+        </button>
+
+      </div>
+    </div>
+  `);
+}
+
+function showSubjects() {
+  afficher(`
+    <div style="background:white;padding:24px;border-radius:16px">
+      <h2 style="color:#10264b">Choisir une matière</h2>
+      <p>Sélectionnez la matière que vous souhaitez évaluer.</p>
+
+      <div style="display:grid;gap:14px;margin-top:20px">
+
+        <button onclick="ouvrirMatiere('physique')"
+          style="padding:18px;background:#1746a2;color:white;border:0;border-radius:12px;font-size:16px">
+          Physique
+        </button>
+
+        <button onclick="ouvrirMatiere('techniques')"
+          style="padding:18px;background:#1746a2;color:white;border:0;border-radius:12px;font-size:16px">
+          Techniques instrumentales
+        </button>
+
+        <button onclick="ouvrirMatiere('physiologie')"
+          style="padding:18px;background:#1746a2;color:white;border:0;border-radius:12px;font-size:16px">
+          Physiologie animale
+        </button>
+
+        <button onclick="ouvrirMatiere('microbiologie')"
+          style="padding:18px;background:#1746a2;color:white;border:0;border-radius:12px;font-size:16px">
+          Microbiologie générale
+        </button>
+
+      </div>
+    </div>
+  `);
+}
+
+function ouvrirMatiere(cle) {
+  const matiere = matieres[cle];
+
+  if (!matiere) {
+    alert("Matière introuvable.");
+    return;
+  }
+
+  if (!matiere.questions || matiere.questions.length === 0) {
+    afficher(`
+      <div style="background:white;padding:24px;border-radius:16px">
+        <h2>${matiere.nom}</h2>
+        <p>Aucune question n'est encore disponible dans cette matière.</p>
+        <button onclick="showSubjects()">
+          Retour aux matières
+        </button>
+      </div>
+    `);
+    return;
+  }
+
+  if (typeof commencerExamen === "function") {
+    commencerExamen(cle)function afficherQuestion() {
+  const question = questionsActuelles[indexQuestion];
+
+  if (!question) {
+    function terminerExamen() {
+  clearInterval(chronometre);
+
+  let bonnesReponses = 0;
+  let mauvaisesReponses = 0;
+  let sansReponse = 0;
+
+  questionsActuelles.forEach((question, index) => {
+    if (reponsesUtilisateur[index] === undefined) {
+      sansReponse++;
+    } else if (
+      reponsesUtilisateur[index] === question.reponse
+    ) {
+      bonnesReponses++;
+    } else {
+      mauvaisesReponses++;
+    }
+  });
+
+  const total = questionsActuelles.length;
+
+  const note = total > 0
+    ? (bonnesReponses / total) * 20
+    : 0;
+
+  const noteFinale = Number(note.toFixed(2));
+
+  afficherResultatsExamen({
+    matiere: matieres[matiereActuelle].nom,
+    bonnesReponses,
+    mauvaisesReponses,
+    sansReponse,
+    total,
+    note: noteFinale
+  });
+}
+function afficherCorrection() {
+  let contenu = "";
+
+  questionsActuelles.forEach((question, index) => {
+    const choixUtilisateur = reponsesUtilisateur[index];
+    const bonneReponse = question.reponse;
+
+    const correcte = choixUtilisateur === bonneReponse;
+
+    contenu += `
+      <div style="
+        background:white;
+        padding:18px;
+        margin-bottom:15px;
+        border-radius:12px;
+        border-left:5px solid ${correcte ? '#16a34a' : '#dc2626'};
+      ">
+
+        <h3>Question ${index + 1}</h3>
+
+        <p><strong>${question.question}</strong></p>
+
+        <p style="color:${correcte ? '#16a34a' : '#dc2626'}">
+          Votre réponse :
+          ${choixUtilisateur === undefined
+            ? "Aucune réponse"
+            : question.choix[choixUtilisateur]}
+        </p>
+
+        <p style="color:#16a34a">
+          Bonne réponse : ${question.choix[bonneReponse]}
+        </p>
+
+        <p style="font-size:14px;color:#64748b">
+          ${correcte ? "Bonne réponse !" : "Réponse incorrecte."}
+        </p>
+
+      </div>
+    `;
+  });
+
+  afficher(`
+    <div style="padding:20px">
+      <h2>Correction détaillée</h2>
+
+      ${contenu}
+
+      <button onclick="showSubjects()">
+        Retour aux matières
+      </button>
+    </div>
+  `);
+}
+function afficherResultatsExamen(resultat){
+  historiqueExamens.push({
+    ...resultat,
+    date: new Date().toLocaleString("fr-FR")
+  });localStorage.setItem(
+  "examenia_historique",
+  JSON.stringify(historiqueExamens)
+);
+
+  afficher(`
+    <div style="
+      background:white;
+      padding:25px;
+      border-radius:16px;
+      text-align:center;
+    ">
+
+      <h2>Résultats de l'examen</h2>
+
+      <h3>${resultat.matiere}</h3>
+
+      <div style="
+        font-size:48px;
+        font-weight:bold;
+        color:#2563eb;
+        margin:20px;
+      ">
+        ${resultat.note}/20
+      </div>
+
+      <p>Bonnes réponses : ${resultat.bonnesReponses}</p>
+      <p>Mauvaises réponses : ${resultat.mauvaisesReponses}</p>
+      <p>Questions sans réponse : ${resultat.sansReponse}</p>
+      <p>Total des questions : ${resultat.total}</p>
+
+      <h3>
+        ${resultat.note >= 10
+          ? "Félicitations ! Examen réussi."
+          : "Examen non validé. Continue tes efforts."}
+      </h3>
+
+      <button onclick="afficherCorrection()">
+        Voir la correction
+      </button>
+
+      <button onclick="showSubjects()">
+        Retour aux matières
+      </button>
+
+    </div>
+  `);
+}
+
+  const choixHTML = question.choix.map((choix, index) => `
+    <label style="
+      display:block;
+      padding:14px;
+      margin:10px 0;
+      background:#f1f5f9;
+      border-radius:10px;
+      cursor:pointer;
+      border:2px solid ${
+        reponsesUtilisateur[indexQuestion] === index
+          ? '#2563eb'
+          : 'transparent'
+      };
+    ">
+      <input
+        type="radio"
+        name="reponse"
+        value="${index}"
+        ${reponsesUtilisateur[indexQuestion] === index ? "checked" : ""}
+        onchange="enregistrerReponse(${index})"
+      >
+      ${choix}
+    </label>
+  `).join("");
+
+  afficher(`
+    <div style="background:white;padding:22px;border-radius:16px">
+
+      <div style="display:flex;justify-content:space-between">
+        <strong>${matieres[matiereActuelle].nom}</strong>
+        <strong id="compteurTemps">30:00</strong>
+      </div>
+
+      <hr>
+
+      <p>
+        Question ${indexQuestion + 1} / ${questionsActuelles.length}
+      </p>
+
+      <div style="
+        height:8px;
+        background:#e2e8f0;
+        border-radius:10px;
+        overflow:hidden;
+      ">
+        <div style="
+          height:100%;
+          width:${((indexQuestion + 1) / questionsActuelles.length) * 100}%;
+          background:#2563eb;
+        "></div>
+      </div>
+
+      <h3 style="margin-top:25px">
+        ${question.question}
+      </h3>
+
+      <div>${choixHTML}</div>
+
+      <div style="
+        display:flex;
+        justify-content:space-between;
+        gap:10px;
+        margin-top:25px;
+      ">
+        <button
+          onclick="questionPrecedente()"
+          ${indexQuestion === 0 ? "disabled" : ""}
+        >
+          Précédent
+        </button>
+
+        <button onclick="questionSuivante()">
+          ${indexQuestion === questionsActuelles.length - 1
+            ? "Terminer"
+            : "Suivant"}
+        </button>
+      </div>
+
+    </div>
+  `);
+};
+function enregistrerReponse(index) {
+  reponsesUtilisateur[indexQuestion] = index;
+  afficherQuestion();
+}
+
+function questionSuivante() {
+  if (indexQuestion < questionsActuelles.length - 1) {
+    indexQuestion++;
+    afficherQuestion();
+  } else {
+    terminerExamen();
+  }
+}
+
+function questionPrecedente() {
+  if (indexQuestion > 0) {
+    indexQuestion--;
+    afficherQuestion();
+  }
+}
+let matiereActuelle = null;
+let questionsActuelles = [];
+let indexQuestion = 0;
+let reponsesUtilisateur = {};
+  } else {
+    alert("Le moteur d'évaluation n'est pas encore connecté.");
+  }
+}
+let tempsRestant = 1800;
+let chronometre = null;
+
+function commencerExamen(cle) {
+  const matiere = matieres[cle];
+
+  if (!matiere || !matiere.questions.length) {
+    alert("Impossible de démarrer cet examen.");
+    return;
+  }
+
+  clearInterval(chronometre);
+
+  matiereActuelle = cle;
+  questionsActuelles = matiere.questions;
+  indexQuestion = 0;
+  reponsesUtilisateur = {};
+  tempsRestant = 1800;
+
+  afficherQuestion();
+
+  chronometre = setInterval(() => {
+    tempsRestant--;
+
+    const compteur = document.getElementById("compteurTemps");
+
+    if (compteur) {
+      const minutes = Math.floor(tempsRestant / 60);
+      const secondes = tempsRestant % 60;
+
+      compteur.textContent =
+        `${String(minutes).padStart(2, "0")}:${String(secondes).padStart(2, "0")}`;
+    }
+
+    if (tempsRestant <= 0) {
+      clearInterval(chronometre);
+      terminerExamen();
+    }
+  }, 1000);
+}
+
+  
+
+
+function showSettings() {
+  afficher(`
+    <div style="background:white;padding:24px;border-radius:16px">
+      <h2 style="color:#10264b">Paramètres</h2>
+      <p style="color:#64748b;margin-top:12px">
+        Les réglages personnalisés seront ajoutés dans une prochaine version.
+      </p>
+    </div>
+  `);
+}
+
+function showAbout() {
+  afficher(`
+    <div style="background:white;padding:24px;border-radius:16px">
+      <h2 style="color:#10264b">À propos d'EXAMENIA</h2>
+      <p style="color:#64748b;margin-top:12px">
+        EXAMENIA est une plateforme d'entraînement universitaire par évaluations.
+      </p>
+    </div>
+  `);
+}
+
+showHome();
+</script>
+</body>
+</html>

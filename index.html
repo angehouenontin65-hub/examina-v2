@@ -245,8 +245,10 @@ const matieres = {
 let matiereActuelle = null;
 let questionActuelle = 0;
 let bonnesReponses = 0;
-let reponsesUtilisateur = [];
-
+let questionsActuelles = [];
+let reponsesUtilisateur = {};
+let examenTermine = false;
+let resultatEnregistre = false;
 let historiqueExamens = JSON.parse(
   localStorage.getItem("examenia_historique") || "[]"
 );
@@ -314,7 +316,7 @@ function demarrerExamen() {
   reponsesUtilisateur = {};
   tempsRestant = 1800;
   examenTermine = false;
-
+resultatEnregistre = false;
   afficherQuestion();
 
   chronometre = setInterval(() => {
@@ -337,6 +339,7 @@ function demarrerExamen() {
   }, 1000);
 }
 
+
 function terminerExamen(finAutomatique = false) {
   if (examenTermine) return;
 
@@ -348,10 +351,19 @@ function terminerExamen(finAutomatique = false) {
     if (!confirmation) return;
   }
 
-  clearInterval(chronometre);
-  examenTermine = true;
+  // Enregistrer la dernière réponse sélectionnée
+  const selection = document.querySelector(
+    'input[name="reponse"]:checked'
+  );
 
-  const questions = matieres[matiereActuelle].questions;
+  if (selection) {
+    reponsesUtilisateur[questionActuelle] =
+      Number(selection.value);
+  }
+
+  clearInterval(chronometre);
+
+  const questions = questionsActuelles;
 
   bonnesReponses = questions.reduce((total, q, index) => {
     return total + (
@@ -359,8 +371,97 @@ function terminerExamen(finAutomatique = false) {
     );
   }, 0);
 
-  afficherResultat();
+  examenTermine = true;
+
+  
+function afficherResultat() {
+  examenTermine = true;
+
+  const questions = questionsActuelles;
+  const total = questions.length;
+
+  if (total === 0) return;
+
+  const note = (bonnesReponses / total) * 20;
+
+  // Enregistrer une seule fois
+  if (!resultatEnregistre) {
+
+    historiqueExamens.push({
+      matiere: matieres[matiereActuelle].nom,
+      note: Number(note.toFixed(2)),
+      bonnesReponses: bonnesReponses,
+      total: total,
+      date: new Date().toLocaleString("fr-FR")
+    });
+
+    localStorage.setItem(
+      "examenia_historique",
+      JSON.stringify(historiqueExamens)
+    );
+
+    resultatEnregistre = true;
+  }
+
+  afficher(`
+    <div style="
+      background:white;
+      padding:25px;
+      border-radius:16px;
+      text-align:center;
+    ">
+
+      <h2 style="color:#10264b">
+        Évaluation terminée !
+      </h2>
+
+      <p style="color:#64748b;margin:15px 0">
+        Résultat obtenu en ${matieres[matiereActuelle].nom}
+      </p>
+
+      <div style="
+        font-size:42px;
+        font-weight:bold;
+        color:#1746a2;
+        margin:20px;
+      ">
+        ${note.toFixed(2)} / 20
+      </div>
+
+      <p style="color:#334155">
+        ${bonnesReponses} bonne(s) réponse(s)
+        sur ${total}.
+      </p>
+
+      <button onclick="afficherCorrection()"
+        style="
+          background:#1746a2;
+          color:white;
+          border:0;
+          padding:13px 20px;
+          border-radius:9px;
+          margin:20px 5px;
+          cursor:pointer;
+        ">
+        Voir la correction
+      </button>
+
+      <button onclick="showResults()"
+        style="
+          background:#e8eefb;
+          color:#1746a2;
+          border:0;
+          padding:13px 20px;
+          border-radius:9px;
+          cursor:pointer;
+        ">
+        Mon tableau de bord
+      </button>
+
+    </div>
+  `);
 }
+
 
 
 
@@ -425,15 +526,16 @@ function questionPrecedente() {
   }
 }
 
+
 function questionSuivante() {
-  const selection = document.querySelector('input[name="reponse"]:checked');
+  const selection = document.querySelector(
+    'input[name="reponse"]:checked'
+  );
 
-  if (!selection) {
-    alert("Sélectionne une réponse avant de continuer.");
-    return;
+  if (selection) {
+    reponsesUtilisateur[questionActuelle] =
+      Number(selection.value);
   }
-
-  reponsesUtilisateur[questionActuelle] = Number(selection.value);
 
   if (questionActuelle < questionsActuelles.length - 1) {
     questionActuelle++;
@@ -443,52 +545,6 @@ function questionSuivante() {
   }
 }
 
-function questionPrecedente() {
-  if (questionActuelle > 0) {
-    questionActuelle--;
-    afficherQuestion();
-  }
-}
-      ${choix}
-    </label>
-  `).join("");
-
-  afficher(`
-    <div style="background:white;padding:22px;border-radius:16px">
-      <p style="color:#2563eb;font-weight:bold">
-        ${matieres[matiereActuelle].nom}
-      </p>
-      <p style="color:#64748b;margin:12px 0">
-        Question ${questionActuelle + 1} / ${questions.length}
-      </p>
-<div style="display:flex;justify-content:space-between;gap:10px;margin:12px 0;padding:12px;background:#eef4ff;border-radius:10px">
-  <span style="color:#1746a2;font-weight:bold">
-    Répondues : ${reponsesUtilisateur.filter(r => r !== undefined).length}
-  </span>
-  <span style="color:#64748b;font-weight:bold">
-    Restantes : ${questions.length - reponsesUtilisateur.filter(r => r !== undefined).length}
-  </span>
-</div>
-
-      
-<div style="display:flex;justify-content:space-between;align-items:center;background:#eef4ff;padding:14px;border-radius:10px;margin:15px 0">
-  <span style="color:#1746a2;font-weight:bold">Temps restant</span>
-  <span id="compteurTemps" style="font-size:20px;font-weight:bold;color:#dc2626">
-    30:00
-  </span>
-</div>
-      <div style="height:7px;background:#e2e8f0;border-radius:10px;margin-bottom:22px">
-        <div style="height:7px;width:${((questionActuelle + 1) / questions.length) * 100}%;background:#2563eb;border-radius:10px"></div>
-      </div>
-      <h3 style="color:#10264b;margin-bottom:18px">${q.question}</h3>
-      ${choixHTML}
-      <button onclick="validerReponse()"
-        style="background:#1746a2;color:white;border:0;padding:13px 22px;border-radius:9px;font-weight:bold;margin-top:15px;cursor:pointer">
-        Valider ma réponse
-      </button>
-    </div>
-  `);
-}
 
 function afficherResultat() {
   examenTermine = true;
@@ -530,20 +586,55 @@ localStorage.setItem(
   `);
 }
 
+
 function afficherCorrection() {
-  const questions = matieres[matiereActuelle].questions;
+  const questions = questionsActuelles;
 
   const contenu = questions.map((q, i) => {
-    const correcte = q.reponse === reponsesUtilisateur[i];
+    const reponseUtilisateur = reponsesUtilisateur[i];
+
+    const sansReponse = reponseUtilisateur === undefined ||
+                        reponseUtilisateur === null;
+
+    const correcte = !sansReponse &&
+                     q.reponse === reponseUtilisateur;
 
     return `
-      <div style="padding:16px;margin:12px 0;background:#f1f5f9;border-radius:10px">
-        <strong>Question ${i + 1} : ${q.question}</strong>
-        <p style="margin-top:10px;color:${correcte ? '#15803d' : '#dc2626'}">
-          Ta réponse : ${q.choix[reponsesUtilisateur[i]]}
+      <div style="
+        padding:18px;
+        margin:14px 0;
+        background:#f8fafc;
+        border:1px solid #e2e8f0;
+        border-radius:12px;
+      ">
+        <strong style="color:#10264b">
+          Question ${i + 1} : ${q.question}
+        </strong>
+
+        <p style="
+          margin-top:12px;
+          color:${correcte ? '#15803d' : '#dc2626'};
+          font-weight:bold;
+        ">
+          ${sansReponse
+            ? "Non répondu"
+            : "Ta réponse : " + q.choix[reponseUtilisateur]}
         </p>
-        <p style="color:#15803d;margin-top:5px">
+
+        <p style="color:#15803d;margin-top:8px;font-weight:bold">
           Bonne réponse : ${q.choix[q.reponse]}
+        </p>
+
+        <p style="
+          margin-top:8px;
+          color:#475569;
+          font-size:14px;
+        ">
+          ${correcte
+            ? "Bonne réponse !"
+            : sansReponse
+              ? "Tu n'as pas répondu à cette question."
+              : "Réponse incorrecte."}
         </p>
       </div>
     `;
@@ -552,10 +643,37 @@ function afficherCorrection() {
   afficher(`
     <div style="background:white;padding:22px;border-radius:16px">
       <h2 style="color:#10264b">Correction détaillée</h2>
+
+      <p style="color:#64748b;margin:12px 0">
+        Consulte tes réponses et compare-les au corrigé.
+      </p>
+
       ${contenu}
+
+      <button onclick="afficherResultat()"
+        style="
+          background:#1746a2;
+          color:white;
+          border:0;
+          padding:13px 20px;
+          border-radius:9px;
+          margin-top:15px;
+          cursor:pointer;
+        ">
+        Retour aux résultats
+      </button>
+
       <button onclick="ouvrirMatiere('${matiereActuelle}')"
-        style="background:#1746a2;color:white;border:0;padding:13px 20px;border-radius:9px;margin-top:15px;cursor:pointer">
-        Retour à la matière
+        style="
+          background:#e8eefb;
+          color:#1746a2;
+          border:0;
+          padding:13px 20px;
+          border-radius:9px;
+          margin-top:15px;
+          cursor:pointer;
+        ">
+        Recommencer
       </button>
     </div>
   `);
@@ -566,42 +684,162 @@ function afficherCorrection() {
 function showResults() {
   const nombreExamens = historiqueExamens.length;
 
-  const moyenneGenerale = nombreExamens > 0
-    ? historiqueExamens.reduce((somme, examen) => somme + examen.note, 0) / nombreExamens
+  const examensValides = historiqueExamens.filter(examen =>
+    Number.isFinite(Number(examen.note)) &&
+    Number(examen.note) >= 0 &&
+    Number(examen.note) <= 20
+  );
+
+  const moyenneGenerale = examensValides.length
+    ? examensValides.reduce(
+        (somme, examen) => somme + Number(examen.note), 0
+      ) / examensValides.length
     : 0;
 
-  const meilleureNote = nombreExamens > 0
-    ? Math.max(...historiqueExamens.map(examen => examen.note))
+  const meilleureNote = examensValides.length
+    ? Math.max(...examensValides.map(examen => Number(examen.note)))
     : 0;
 
-  const examensReussis = historiqueExamens.filter(
-    examen => examen.note >= 10
+  const examensReussis = examensValides.filter(
+    examen => Number(examen.note) >= 10
   ).length;
 
-  const tauxReussite = nombreExamens > 0
-    ? (examensReussis / nombreExamens) * 100
+  const tauxReussite = examensValides.length
+    ? examensReussis / examensValides.length * 100
     : 0;
 
-  const tauxEchec = nombreExamens > 0
+  const tauxEchec = examensValides.length
     ? 100 - tauxReussite
     : 0;
 
+  // Classement des résultats par matière
+  const matieresStats = {};
+
+  examensValides.forEach(examen => {
+    const nom = examen.matiere || "Matière inconnue";
+
+    if (!matieresStats[nom]) {
+      matieresStats[nom] = {
+        total: 0,
+        somme: 0
+      };
+    }
+
+    matieresStats[nom].total++;
+    matieresStats[nom].somme += Number(examen.note);
+  });
+
+  const progressionMatieres = Object.entries(matieresStats)
+    .map(([nom, stats]) => {
+      const moyenne = stats.somme / stats.total;
+
+      return `
+        <div style="
+          padding:15px;
+          margin:10px 0;
+          background:#f8fafc;
+          border-radius:10px;
+        ">
+          <strong style="color:#10264b">${nom}</strong>
+
+          <div style="
+            display:flex;
+            justify-content:space-between;
+            margin:10px 0;
+          ">
+            <span>${stats.total} examen(s)</span>
+            <strong>${moyenne.toFixed(2)}/20</strong>
+          </div>
+
+          <div style="
+            height:9px;
+            background:#e2e8f0;
+            border-radius:10px;
+            overflow:hidden;
+          ">
+            <div style="
+              height:100%;
+              width:${moyenne / 20 * 100}%;
+              background:${moyenne >= 10 ? '#16a34a' : '#dc2626'};
+              border-radius:10px;
+            "></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+  // Historique chronologique inversé
   const lignes = historiqueExamens.length
-    ? historiqueExamens.slice().reverse().map(examen => `
-      <div style="padding:16px;margin:12px 0;background:#f1f5f9;border-radius:10px">
-        <h3 style="color:#1746a2">${examen.matiere}</h3>
-        <p>Note : <strong>${examen.note}/20</strong></p>
-        <p>${examen.bonnesReponses}/${examen.total} bonnes réponses</p>
-        <small style="color:#64748b">${examen.date}</small>
-      </div>
-    `).join("")
+    ? historiqueExamens.slice().reverse().map(examen => {
+
+        const note = Number(examen.note) || 0;
+
+        const statut = note >= 10
+          ? "Réussi"
+          : "À améliorer";
+
+        const couleur = note >= 10
+          ? "#15803d"
+          : "#dc2626";
+
+        return `
+          <div style="
+            padding:17px;
+            margin:12px 0;
+            background:#f8fafc;
+            border:1px solid #e2e8f0;
+            border-radius:12px;
+          ">
+            <div style="
+              display:flex;
+              justify-content:space-between;
+              gap:10px;
+              flex-wrap:wrap;
+            ">
+              <strong style="color:#1746a2">
+                ${examen.matiere || "Matière inconnue"}
+              </strong>
+
+              <strong style="color:${couleur}">
+                ${statut}
+              </strong>
+            </div>
+
+            <p style="margin-top:12px">
+              Note :
+              <strong>${note.toFixed(2)}/20</strong>
+            </p>
+
+            <p>
+              ${examen.bonnesReponses ?? 0}/
+              ${examen.total ?? 0} bonnes réponses
+            </p>
+
+            <small style="color:#64748b">
+              ${examen.date || "Date inconnue"}
+            </small>
+          </div>
+        `;
+      }).join("")
     : "<p>Aucune évaluation enregistrée pour le moment.</p>";
 
   afficher(`
-    <div style="background:white;padding:24px;border-radius:16px">
-      <h2 style="color:#10264b">Mon tableau de bord</h2>
+    <div style="
+      background:white;
+      padding:24px;
+      border-radius:16px;
+    ">
+
+      <h2 style="color:#10264b">
+        Mon tableau de bord
+      </h2>
+
+      <p style="color:#64748b;margin:8px 0 20px">
+        Suivi de tes performances académiques.
+      </p>
 
       <div class="stats-container">
+
         <div class="stat-card">
           <h3>Examens effectués</h3>
           <p>${nombreExamens}</p>
@@ -626,10 +864,22 @@ function showResults() {
           <h3>Taux d'échec</h3>
           <p>${tauxEchec.toFixed(1)}%</p>
         </div>
+
       </div>
 
-      <h2 style="color:#10264b;margin-top:30px">Mon historique</h2>
+      <h2 style="color:#10264b;margin-top:30px">
+        Performances par matière
+      </h2>
+
+      ${progressionMatieres || 
+        "<p>Aucune donnée disponible.</p>"}
+
+      <h2 style="color:#10264b;margin-top:30px">
+        Mon historique
+      </h2>
+
       ${lignes}
+
     </div>
   `);
 }
@@ -911,258 +1161,7 @@ function showSubjects() {
   `);
 }
 
-function ouvrirMatiere(cle) {
-  const matiere = matieres[cle];
 
-  if (!matiere) {
-    alert("Matière introuvable.");
-    return;
-  }
-
-  if (!matiere.questions || matiere.questions.length === 0) {
-    afficher(`
-      <div style="background:white;padding:24px;border-radius:16px">
-        <h2>${matiere.nom}</h2>
-        <p>Aucune question n'est encore disponible dans cette matière.</p>
-        <button onclick="showSubjects()">
-          Retour aux matières
-        </button>
-      </div>
-    `);
-    return;
-  }
-
-  if (typeof commencerExamen === "function") {
-    commencerExamen(cle)function afficherQuestion() {
-  const question = questionsActuelles[indexQuestion];
-
-  if (!question) {
-    function terminerExamen() {
-  clearInterval(chronometre);
-
-  let bonnesReponses = 0;
-  let mauvaisesReponses = 0;
-  let sansReponse = 0;
-
-  questionsActuelles.forEach((question, index) => {
-    if (reponsesUtilisateur[index] === undefined) {
-      sansReponse++;
-    } else if (
-      reponsesUtilisateur[index] === question.reponse
-    ) {
-      bonnesReponses++;
-    } else {
-      mauvaisesReponses++;
-    }
-  });
-
-  const total = questionsActuelles.length;
-
-  const note = total > 0
-    ? (bonnesReponses / total) * 20
-    : 0;
-
-  const noteFinale = Number(note.toFixed(2));
-
-  afficherResultatsExamen({
-    matiere: matieres[matiereActuelle].nom,
-    bonnesReponses,
-    mauvaisesReponses,
-    sansReponse,
-    total,
-    note: noteFinale
-  });
-}
-function afficherCorrection() {
-  let contenu = "";
-
-  questionsActuelles.forEach((question, index) => {
-    const choixUtilisateur = reponsesUtilisateur[index];
-    const bonneReponse = question.reponse;
-
-    const correcte = choixUtilisateur === bonneReponse;
-
-    contenu += `
-      <div style="
-        background:white;
-        padding:18px;
-        margin-bottom:15px;
-        border-radius:12px;
-        border-left:5px solid ${correcte ? '#16a34a' : '#dc2626'};
-      ">
-
-        <h3>Question ${index + 1}</h3>
-
-        <p><strong>${question.question}</strong></p>
-
-        <p style="color:${correcte ? '#16a34a' : '#dc2626'}">
-          Votre réponse :
-          ${choixUtilisateur === undefined
-            ? "Aucune réponse"
-            : question.choix[choixUtilisateur]}
-        </p>
-
-        <p style="color:#16a34a">
-          Bonne réponse : ${question.choix[bonneReponse]}
-        </p>
-
-        <p style="font-size:14px;color:#64748b">
-          ${correcte ? "Bonne réponse !" : "Réponse incorrecte."}
-        </p>
-
-      </div>
-    `;
-  });
-
-  afficher(`
-    <div style="padding:20px">
-      <h2>Correction détaillée</h2>
-
-      ${contenu}
-
-      <button onclick="showSubjects()">
-        Retour aux matières
-      </button>
-    </div>
-  `);
-}
-function afficherResultatsExamen(resultat){
-  historiqueExamens.push({
-    ...resultat,
-    date: new Date().toLocaleString("fr-FR")
-  });localStorage.setItem(
-  "examenia_historique",
-  JSON.stringify(historiqueExamens)
-);
-
-  afficher(`
-    <div style="
-      background:white;
-      padding:25px;
-      border-radius:16px;
-      text-align:center;
-    ">
-
-      <h2>Résultats de l'examen</h2>
-
-      <h3>${resultat.matiere}</h3>
-
-      <div style="
-        font-size:48px;
-        font-weight:bold;
-        color:#2563eb;
-        margin:20px;
-      ">
-        ${resultat.note}/20
-      </div>
-
-      <p>Bonnes réponses : ${resultat.bonnesReponses}</p>
-      <p>Mauvaises réponses : ${resultat.mauvaisesReponses}</p>
-      <p>Questions sans réponse : ${resultat.sansReponse}</p>
-      <p>Total des questions : ${resultat.total}</p>
-
-      <h3>
-        ${resultat.note >= 10
-          ? "Félicitations ! Examen réussi."
-          : "Examen non validé. Continue tes efforts."}
-      </h3>
-
-      <button onclick="afficherCorrection()">
-        Voir la correction
-      </button>
-
-      <button onclick="showSubjects()">
-        Retour aux matières
-      </button>
-
-    </div>
-  `);
-}
-
-  const choixHTML = question.choix.map((choix, index) => `
-    <label style="
-      display:block;
-      padding:14px;
-      margin:10px 0;
-      background:#f1f5f9;
-      border-radius:10px;
-      cursor:pointer;
-      border:2px solid ${
-        reponsesUtilisateur[indexQuestion] === index
-          ? '#2563eb'
-          : 'transparent'
-      };
-    ">
-      <input
-        type="radio"
-        name="reponse"
-        value="${index}"
-        ${reponsesUtilisateur[indexQuestion] === index ? "checked" : ""}
-        onchange="enregistrerReponse(${index})"
-      >
-      ${choix}
-    </label>
-  `).join("");
-
-  afficher(`
-    <div style="background:white;padding:22px;border-radius:16px">
-
-      <div style="display:flex;justify-content:space-between">
-        <strong>${matieres[matiereActuelle].nom}</strong>
-        <strong id="compteurTemps">30:00</strong>
-      </div>
-
-      <hr>
-
-      <p>
-        Question ${indexQuestion + 1} / ${questionsActuelles.length}
-      </p>
-
-      <div style="
-        height:8px;
-        background:#e2e8f0;
-        border-radius:10px;
-        overflow:hidden;
-      ">
-        <div style="
-          height:100%;
-          width:${((indexQuestion + 1) / questionsActuelles.length) * 100}%;
-          background:#2563eb;
-        "></div>
-      </div>
-
-      <h3 style="margin-top:25px">
-        ${question.question}
-      </h3>
-
-      <div>${choixHTML}</div>
-
-      <div style="
-        display:flex;
-        justify-content:space-between;
-        gap:10px;
-        margin-top:25px;
-      ">
-        <button
-          onclick="questionPrecedente()"
-          ${indexQuestion === 0 ? "disabled" : ""}
-        >
-          Précédent
-        </button>
-
-        <button onclick="questionSuivante()">
-          ${indexQuestion === questionsActuelles.length - 1
-            ? "Terminer"
-            : "Suivant"}
-        </button>
-      </div>
-
-    </div>
-  `);
-};
-
-let tempsRestant = 1800;
-let chronometre = null;
 function showSettings() {
   afficher(`
     <div style="background:white;padding:24px;border-radius:16px">
